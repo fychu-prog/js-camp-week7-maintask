@@ -277,7 +277,18 @@ const OrderService = {
    * @returns {Promise<Array>} - 訂單陣列
    */
   async fetchOrders() {
-    // 請實作此函式
+    if (!this.apiPath || !this.token) {
+      throw new Error('API_PATH 或 API_KEY 未設定');
+    }
+
+    const url = `${this.baseURL}/api/livejs/v1/admin/${this.apiPath}/orders`;
+    const response = await axios.get(url, {
+      headers: {
+        authorization: this.token
+      }
+    });
+
+    return Array.isArray(response.data.orders) ? response.data.orders : [];
   },
 
   /**
@@ -286,7 +297,14 @@ const OrderService = {
    * @returns {Array} - 為每筆訂單加上 formattedDate 欄位
    */
   formatOrders(orders) {
-    // 請實作此函式
+    if (!Array.isArray(orders)) {
+      return [];
+    }
+
+    return orders.map(order => ({
+      ...order,
+      formattedDate: formatOrderDate(order.createdAt)
+    }));
   },
 
   /**
@@ -295,7 +313,11 @@ const OrderService = {
    * @returns {Array} - paid: false 的訂單
    */
   filterUnpaidOrders(orders) {
-    // 請實作此函式
+    if (!Array.isArray(orders)) {
+      return [];
+    }
+
+    return orders.filter(order => order.paid === false);
   },
 
   /**
